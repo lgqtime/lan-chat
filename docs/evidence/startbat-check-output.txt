@@ -1,0 +1,18 @@
+== cmd /c "call start.bat --help" ==
+usage: server.py [-h] [--host HOST] [--port PORT] [--max-mb MAX_MB]
+                 [--data-dir DATA_DIR] [--version]
+
+局域网聊天与文件传递（零第三方依赖，仅用 Python 标准库）
+
+options:
+  -h, --help           show this help message and exit
+  --host HOST          监听地址，默认 0.0.0.0（局域网可访问）；只允许本机访问可设为 127.0.0.1
+  --port PORT          监听端口，默认 8765（也可用环境变量 LANCHAT_PORT）
+  --max-mb MAX_MB      单文件大小上限（MB），默认 200（也可用环境变量 LANCHAT_MAX_MB）
+  --data-dir DATA_DIR  运行数据目录，默认 D:\lan-chat\data（也可用环境变量 LANCHAT_DATA_DIR）
+  --version            show program's version number and exit
+EXITCODE=0
+
+== start.bat 实际启动（端口 8799，临时数据目录）==
+start.bat server health ok=True body={"ok":true,"name":"lan-chat","version":"1.0.0"}
+port 8799 still listening after taskkill: False

@@ -1,0 +1,9 @@
+待上传文件: { name: '验收文件-中文.txt', bytes: 363, sha256: 'b1a2d3a734d8d193f470ce9820c722434424c6081a4d1d856db39450c9e6a60f' }
+A 看到的文件卡片: {"name":"验收文件-中文.txt","sub":"363 B · 点击下载","href":"/api/files/8319b10b5c244d4ebd7f043012edeb6b","author":"张三","own":true}
+B 看到的文件卡片: {"name":"验收文件-中文.txt","sub":"363 B · 点击下载","href":"/api/files/8319b10b5c244d4ebd7f043012edeb6b","author":"张三","time":"15:22","own":false}
+B 下载: {"outPath":"C:/Users/time/ego/lan-chat-e2e-20261215/downloads/B下载-验收文件-中文.txt","suggestedFilename":"验收文件-中文.txt","bytes":363,"sha256":"b1a2d3a734d8d193f470ce9820c722434424c6081a4d1d856db39450c9e6a60f","url":"http://127.0.0.1:8765/api/files/8319b10b5c244d4ebd7f043012edeb6b"}
+A 下载: {"outPath":"C:/Users/time/ego/lan-chat-e2e-20261215/downloads/A下载-验收文件-中文.txt","suggestedFilename":"验收文件-中文.txt","bytes":363,"sha256":"b1a2d3a734d8d193f470ce9820c722434424c6081a4d1d856db39450c9e6a60f","url":"http://127.0.0.1:8765/api/files/8319b10b5c244d4ebd7f043012edeb6b"}
+CHECK {"suggestedNamePreserved":true,"sizePreserved":true,"bContentIdentical":true,"aContentIdentical":true,"hrefIsFileApi":true,"cardShowsSize":true}
+screenshot: D:/lan-chat/docs/evidence/browser-file-desktop.png
+[1 "lan-chat-e2e-20261215" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+

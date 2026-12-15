@@ -1,0 +1,5 @@
+手机视口最终检查: {"innerWidth":390,"innerHeight":844,"docScrollWidth":390,"messageCount":5,"lastBubbleRight":378,"lastBubbleLeft":138,"scrolledToBottom":true,"nickname":"李四","online":"2"}
+screenshot: D:/lan-chat/docs/evidence/browser-mobile.png
+B 关闭后 A 状态: {"online":"1","conn":"实时连接","nickname":"张三","messages":5} 耗时(ms): 35
+[1 "lan-chat-e2e-20261215" ready: p1 "局域网聊天 · 文件互传"]
+

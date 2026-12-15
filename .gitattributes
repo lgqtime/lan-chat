@@ -1,0 +1,3 @@
+# Windows 批处理必须以 CRLF 检出（start.bat 在 LF 下会被 cmd 错误解析）
+*.bat text eol=crlf
+*.png binary

@@ -1,0 +1,86 @@
+手机视口布局: {
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "dpr": 2,
+  "coarsePointer": true,
+  "htmlScrollWidth": 390,
+  "bodyScrollWidth": 390,
+  "chat": {
+    "left": 0,
+    "right": 390,
+    "top": 0,
+    "bottom": 844,
+    "width": 390,
+    "height": 844
+  },
+  "header": {
+    "left": 0,
+    "right": 390,
+    "top": 0,
+    "bottom": 94.3,
+    "width": 390,
+    "height": 94.3
+  },
+  "composer": {
+    "left": 0,
+    "right": 390,
+    "top": 783,
+    "bottom": 844,
+    "width": 390,
+    "height": 61
+  },
+  "attachBtn": {
+    "left": 10,
+    "right": 50,
+    "top": 796,
+    "bottom": 836,
+    "width": 40,
+    "height": 40
+  },
+  "sendBtn": {
+    "left": 320,
+    "right": 380,
+    "top": 796,
+    "bottom": 836,
+    "width": 60,
+    "height": 40
+  },
+  "textarea": {
+    "left": 58,
+    "right": 312,
+    "top": 792,
+    "bottom": 836,
+    "width": 254,
+    "height": 44
+  },
+  "messagesScrollWidth": 390,
+  "messagesClientWidth": 390,
+  "bubbles": [
+    {
+      "left": 12,
+      "right": 334.1
+    },
+    {
+      "left": 55.9,
+      "right": 378
+    }
+  ],
+  "fileCards": [
+    {
+      "left": 12,
+      "right": 252,
+      "width": 240
+    }
+  ],
+  "placeholder": "输入消息…",
+  "nickname": "李四",
+  "online": "2",
+  "conn": "实时连接",
+  "messageCount": 3,
+  "savedNickname": "李四"
+}
+CHECK {"width390":true,"height844":true,"noDocumentOverflow":true,"noMessagesOverflow":true,"chatFillsWidth":true,"headerWithin":true,"composerWithin":true,"sendBtnWithin":true,"attachBtnWithin":true,"textareaUsable":true,"bubblesWithin":true,"fileCardsWithin":true,"nicknameRemembered":true,"onlineStillTwo":true,"historyLoaded":true}
+手机视口消息已发送，A 实时收到: 手机视口发送：布局自适应正常，按钮可点。
+screenshot: D:/lan-chat/docs/evidence/browser-mobile.png
+[1 "lan-chat-e2e-20261215" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+

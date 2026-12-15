@@ -1,0 +1,11 @@
+已记住旧昵称，通过“切换”按钮改为拖拽测试员: 李四
+拖拽测试会话已进入聊天: { nickname: '拖拽测试员', online: '1', empty: true, messageCount: 0 }
+[2 "lan-chat-dnd-20261215" ready: p1 "局域网聊天 · 文件互传"]
+
+拖拽事件处理: {"afterEnter":{"hidden":false,"types":["Files"],"files":1},"afterOver":{"hidden":false},"afterDrop":{"hidden":true}}
+拖拽后文件卡片: {"name":"拖拽上传-中文.txt","sub":"75 B · 点击下载","href":"/api/files/c82f409ce54c454bb4c4fe0abf2aeca0","author":"拖拽测试员","own":true,"emptyHidden":true,"overlayHidden":true}
+下载并校验: { status: 200, bytes: 75, expectedSha: 'f2054bc4602ffd8ce5a8ebfa22ae756191c553af205ea39c06ed66c6b176d743', actualSha: 'f2054bc4602ffd8ce5a8ebfa22ae756191c553af205ea39c06ed66c6b176d743' }
+CHECK {"typesHadFiles":true,"overlayShownOnEnter":true,"overlayShownOnOver":true,"overlayHiddenAfterDrop":true,"cardName":true,"cardAuthor":true,"cardOwn":true,"emptyHidden":true,"downloadStatus":true,"contentIdentical":true}
+screenshot: D:/lan-chat/docs/evidence/browser-dragdrop.png
+[2 "lan-chat-dnd-20261215" ready: p1 "局域网聊天 · 文件互传"]
+

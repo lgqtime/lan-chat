@@ -1,0 +1,52 @@
+A 发出后，B 已实时收到: 你好李四，我是张三，这是局域网实时消息。
+B 回复后，A 已实时收到: 李四收到：消息实时显示，发送人和时间都正常。
+A 页面消息: {
+  "count": 2,
+  "online": "2",
+  "conn": "实时连接",
+  "messages": [
+    {
+      "id": "1",
+      "author": "张三",
+      "time": "15:22",
+      "text": "你好李四，我是张三，这是局域网实时消息。",
+      "own": true,
+      "alignSelf": "flow-end"
+    },
+    {
+      "id": "2",
+      "author": "李四",
+      "time": "15:22",
+      "text": "李四收到：消息实时显示，发送人和时间都正常。",
+      "own": false,
+      "alignSelf": "flow-start"
+    }
+  ]
+}
+B 页面消息: {
+  "count": 2,
+  "online": "2",
+  "conn": "实时连接",
+  "messages": [
+    {
+      "id": "1",
+      "author": "张三",
+      "time": "15:22",
+      "text": "你好李四，我是张三，这是局域网实时消息。",
+      "own": false,
+      "alignSelf": "flow-start"
+    },
+    {
+      "id": "2",
+      "author": "李四",
+      "time": "15:22",
+      "text": "李四收到：消息实时显示，发送人和时间都正常。",
+      "own": true,
+      "alignSelf": "flow-end"
+    }
+  ]
+}
+CHECK {"aHasTwo":true,"bHasTwo":true,"aOwnFirst":true,"aOtherSecond":true,"bOtherFirst":true,"bOwnSecond":true,"senderA":true,"senderB":true,"textAOnB":true,"textBOnA":true,"timePresent":true,"onlineBothTwo":true,"connected":true}
+screenshot: D:/lan-chat/docs/evidence/browser-chat.png
+[1 "lan-chat-e2e-20261215" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+
