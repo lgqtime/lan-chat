@@ -4,7 +4,8 @@
 
   var NICKNAME_KEY = "lanchat.nickname";
   var HISTORY_LIMIT = 200;
-  var MAX_FILE_SIZE_FALLBACK = 200 * 1024 * 1024;
+  // 0 表示不限制单文件大小（与服务端 /api/config 的 maxFileSize 语义一致）
+  var DEFAULT_MAX_FILE_SIZE = 0;
   var MAX_MESSAGE_LENGTH = 2000;
 
   var ICONS = {
@@ -31,7 +32,7 @@
     loadingInitial: false,
     loadingOlder: false,
     online: 0,
-    maxFileSize: MAX_FILE_SIZE_FALLBACK,
+    maxFileSize: DEFAULT_MAX_FILE_SIZE,
     maxTextLength: MAX_MESSAGE_LENGTH,
     maxNicknameLength: 24,
     es: null,
@@ -804,7 +805,12 @@
         done();
       };
       xhr.onerror = function () {
-        failUploadItem(item, "网络错误，或文件超过大小限制");
+        failUploadItem(
+          item,
+          state.maxFileSize > 0
+            ? "网络错误，或文件超过大小限制"
+            : "网络错误，请检查服务是否正常运行，或磁盘空间是否足够"
+        );
         done();
       };
       xhr.onabort = function () {
@@ -862,7 +868,7 @@
       if (!file || typeof file.name !== "string" || !file.name) {
         continue;
       }
-      if (file.size > state.maxFileSize) {
+      if (state.maxFileSize > 0 && file.size > state.maxFileSize) {
         toast(
           "「" + file.name + "」超过单文件上限 " + formatSize(state.maxFileSize) + "，未上传",
           "error"
@@ -903,6 +909,23 @@
 
   // ---------- 配置 ----------
 
+  function applyFileLimitHint() {
+    var limited = state.maxFileSize > 0;
+    var limitText = limited ? formatSize(state.maxFileSize) : "";
+    if (els.fileLimitHint) {
+      els.fileLimitHint.textContent = limited
+        ? "文件格式不限 · 单个文件最大 " + limitText
+        : "文件格式不限 · 单个文件大小不限";
+    }
+    if (els.attachBtn) {
+      var label = limited
+        ? "选择文件上传（任意格式，单个文件最大 " + limitText + "）"
+        : "选择文件上传（任意格式，大小不限）";
+      els.attachBtn.title = label;
+      els.attachBtn.setAttribute("aria-label", label);
+    }
+  }
+
   async function loadConfig() {
     try {
       var res = await fetch("/api/config", { cache: "no-store" });
@@ -910,7 +933,8 @@
         return;
       }
       var data = await res.json();
-      if (data && isFinite(Number(data.maxFileSize)) && Number(data.maxFileSize) > 0) {
+      // maxFileSize 为 0 表示不限制；大于 0 时为上限（字节）
+      if (data && isFinite(Number(data.maxFileSize)) && Number(data.maxFileSize) >= 0) {
         state.maxFileSize = Number(data.maxFileSize);
       }
       if (data && isFinite(Number(data.maxTextLength)) && Number(data.maxTextLength) > 0) {
@@ -919,8 +943,9 @@
       if (data && isFinite(Number(data.maxNicknameLength)) && Number(data.maxNicknameLength) > 0) {
         state.maxNicknameLength = Number(data.maxNicknameLength);
       }
+      applyFileLimitHint();
     } catch (err) {
-      /* 保留默认配置 */
+      /* 保留默认配置（不限制大小），提示文字保持初始值 */
     }
   }
 
@@ -943,6 +968,7 @@
     els.uploadPanel = $("upload-panel");
     els.fileInput = $("file-input");
     els.attachBtn = $("attach-btn");
+    els.fileLimitHint = $("file-limit-hint");
     els.messageInput = $("message-input");
     els.sendBtn = $("send-btn");
     els.gate = $("gate");
@@ -1061,6 +1087,7 @@
 
   function init() {
     cacheElements();
+    applyFileLimitHint();
     bindEvents();
     loadConfig();
     if (isCoarsePointer()) {

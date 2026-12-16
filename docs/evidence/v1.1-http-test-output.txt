@@ -1,0 +1,35 @@
+test_01_home_static_health_and_config (__main__.LANChatHTTPTests.test_01_home_static_health_and_config) ...   [证据] 首页 200，静态资源 3 个均 200，maxFileSize=1048576
+ok
+test_02_text_message_roundtrip_and_validation (__main__.LANChatHTTPTests.test_02_text_message_roundtrip_and_validation) ...   [证据] 文本消息 201，9 种非法参数均 400，超长 JSON 被拒，2000 字边界 201
+ok
+test_03_upload_download_chinese_filename_and_multiple_downloads (__main__.LANChatHTTPTests.test_03_upload_download_chinese_filename_and_multiple_downloads) ...   [证据] 中文文件名上传 201（24256 字节，sha256=dc56569889025164…），两次独立下载内容一致，Content-Disposition 含 UTF-8 文件名
+ok
+test_03b_arbitrary_extensions_and_chinese_names (__main__.LANChatHTTPTests.test_03b_arbitrary_extensions_and_chinese_names) ...   [证据] 9 种任意扩展名/中文名（含无扩展名、.tar.gz、.exe、HTML、SVG、自定义中文扩展名、emoji、点文件）均上传 201、下载字节一致，全部强制 attachment
+ok
+test_04_illegal_filenames_rejected (__main__.LANChatHTTPTests.test_04_illegal_filenames_rejected) ...   [证据] 12 种非法文件名全部返回 400，uploads/ 无残留，随后正常上传 201
+ok
+test_05_oversized_upload_rejected (__main__.LANChatHTTPTests.test_05_oversized_upload_rejected) ...   [证据] 上限 1 MB：1MB+1 字节与 3MB 上传均返回 413，无残留文件，随后正常上传 201
+ok
+test_06_pagination (__main__.LANChatHTTPTests.test_06_pagination) ...   [证据] 分页：limit=3 返回 5,6,7；before=5 返回 2,3,4；before=2 返回 1；after=6 返回 7；非法分页参数 400
+ok
+test_07_sse_realtime_and_online_count (__main__.LANChatHTTPTests.test_07_sse_realtime_and_online_count) ...   [证据] SSE：A 连接 online=1，B 连接双方收到 online=2，发消息双方即时收到，B 关闭后 A 收到 online=1
+ok
+test_08_persistence_across_restart (__main__.LANChatHTTPTests.test_08_persistence_across_restart) ...   [证据] 重启前后消息 id [1,2] 保留，文件 sha256 一致；重启后新消息 id=3
+ok
+test_09_path_traversal_and_unknown_routes (__main__.LANChatHTTPTests.test_09_path_traversal_and_unknown_routes) ...   [证据] 12 个越权/未知/非 multipart 请求全部被拒（404/400），未泄露源码
+ok
+test_10_upload_error_paths_are_atomic (__main__.LANChatHTTPTests.test_10_upload_error_paths_are_atomic) ...   [证据] 缺昵称/缺文件/错误 boundary 均 400 且无残留；成功上传后 messages.jsonl 恰好 1 行
+ok
+test_11_default_unlimited_config_and_banner (__main__.LANChatHTTPTests.test_11_default_unlimited_config_and_banner) ...   [证据] 不带 --max-mb 启动：maxFileSize=0（不限），banner 显示「单文件上限： 不限」，首页 200
+ok
+test_12_default_unlimited_accepts_over_200mb_file (__main__.LANChatHTTPTests.test_12_default_unlimited_accepts_over_200mb_file) ...   [证据] 默认不限：流式上传 209715201 字节（> 200 MiB）返回 201，上传 0.7s；下载 209715201 字节，SHA-256 一致，下载 0.5s
+ok
+test_13_cli_help_banner_and_max_mb_validation (__main__.LANChatHTTPTests.test_13_cli_help_banner_and_max_mb_validation) ...   [证据] --help 说明「不传表示不限制大小（默认）」；--max-mb 0/-1/abc 被拒；显式 --max-mb 1 时 config=1 MiB 且 banner 显示 1 MB
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 14.066s
+
+OK
+
+=== 结果：共 14 项，通过 14，失败/错误 0 ===

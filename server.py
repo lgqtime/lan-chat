@@ -7,6 +7,8 @@
 运行：
     python server.py
     python server.py --port 9000 --max-mb 100 --data-dir D:\\lan-chat-data
+
+默认不限制单文件大小；--max-mb N（N>0）可选设置单文件上限（MB）。
 """
 
 from __future__ import annotations
@@ -33,14 +35,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 APP_NAME = "lan-chat"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
 DEFAULT_DATA_DIR = BASE_DIR / "data"
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8765
-DEFAULT_MAX_MB = 200.0
 
 MAX_NICKNAME_LEN = 24
 MAX_TEXT_LEN = 2000
@@ -411,7 +412,10 @@ def parse_content_disposition(raw: bytes) -> Tuple[Optional[str], Optional[str]]
 
 
 class MultipartUploadParser:
-    """流式解析 multipart/form-data，文件边收边写入临时文件，不占用大内存。"""
+    """流式解析 multipart/form-data，文件边收边写入临时文件，不占用大内存。
+
+    max_file_size 为 0 表示不限制文件大小；大于 0 时按字节数强制上限。
+    """
 
     def __init__(self, body: BodyReader, boundary: bytes, max_file_size: int, uploads_dir: Path):
         self.body = body
@@ -537,7 +541,7 @@ class MultipartUploadParser:
                     if not data:
                         return
                     file_total += len(data)
-                    if file_total > self.max_file_size:
+                    if self.max_file_size > 0 and file_total > self.max_file_size:
                         raise UploadError(
                             413,
                             f"文件超过单文件大小上限（{format_size(self.max_file_size)}）",
@@ -1049,7 +1053,11 @@ class ChatHandler(BaseHTTPRequestHandler):
             return
 
         body = BodyReader(self.rfile, length)
-        if length > self.server.max_file_size + MULTIPART_OVERHEAD:
+        # max_file_size 为 0 表示不限制；只有配置了上限时才做 Content-Length 快速拒绝。
+        if (
+            self.server.max_file_size > 0
+            and length > self.server.max_file_size + MULTIPART_OVERHEAD
+        ):
             self._reject_body(
                 body,
                 413,
@@ -1161,17 +1169,34 @@ def print_banner(host: str, port: int, data_dir: Path, max_file_size: int) -> No
     else:
         print(f"  访问地址：   http://{host}:{port}", flush=True)
     print(f"  数据目录：   {data_dir}", flush=True)
-    print(f"  单文件上限： {format_size(max_file_size)}", flush=True)
+    limit_text = "不限" if max_file_size <= 0 else format_size(max_file_size)
+    print(f"  单文件上限： {limit_text}", flush=True)
     print("  同一局域网内的设备用浏览器打开上面的地址即可；按 Ctrl+C 停止。", flush=True)
     print(line, flush=True)
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    def positive_mb(raw: str) -> float:
+        try:
+            value = float(raw)
+        except ValueError:
+            raise argparse.ArgumentTypeError("必须是大于 0 的数字")
+        if not (value > 0) or value != value or value == float("inf"):
+            raise argparse.ArgumentTypeError("必须是大于 0 的数字")
+        return value
+
+    env_max_raw = os.environ.get("LANCHAT_MAX_MB")
     try:
         env_port = int(os.environ.get("LANCHAT_PORT", str(DEFAULT_PORT)))
-        env_max_mb = float(os.environ.get("LANCHAT_MAX_MB", str(DEFAULT_MAX_MB)))
+        env_max_mb: Optional[float] = None
+        if env_max_raw not in (None, ""):
+            env_max_mb = float(env_max_raw)
+            if not (env_max_mb > 0) or env_max_mb != env_max_mb or env_max_mb == float("inf"):
+                raise ValueError
     except ValueError:
-        raise SystemExit("环境变量 LANCHAT_PORT / LANCHAT_MAX_MB 必须是数字")
+        raise SystemExit(
+            "环境变量 LANCHAT_PORT 必须是数字；LANCHAT_MAX_MB 若设置必须是大于 0 的数字（不设置表示不限制）"
+        )
 
     parser = argparse.ArgumentParser(
         description="局域网聊天与文件传递（零第三方依赖，仅用 Python 标准库）"
@@ -1189,9 +1214,10 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--max-mb",
-        type=float,
+        type=positive_mb,
         default=env_max_mb,
-        help=f"单文件大小上限（MB），默认 {DEFAULT_MAX_MB:g}（也可用环境变量 LANCHAT_MAX_MB）",
+        metavar="N",
+        help="可选：单文件大小上限（MB，必须大于 0）；不传表示不限制大小（默认）；也可用环境变量 LANCHAT_MAX_MB",
     )
     parser.add_argument(
         "--data-dir",
@@ -1202,15 +1228,14 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if not (0 <= args.port <= 65535):
         parser.error("--port 必须在 0 到 65535 之间")
-    if not (args.max_mb > 0) or args.max_mb != args.max_mb or args.max_mb == float("inf"):
-        parser.error("--max-mb 必须是大于 0 的数字")
     return args
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     data_dir = Path(args.data_dir).expanduser().resolve()
-    max_file_size = max(1, int(args.max_mb * 1024 * 1024))
+    # 0 表示不限制单文件大小；只有显式配置 --max-mb / LANCHAT_MAX_MB 时才启用上限。
+    max_file_size = 0 if args.max_mb is None else max(1, int(args.max_mb * 1024 * 1024))
     try:
         store = MessageStore(data_dir)
     except OSError as exc:

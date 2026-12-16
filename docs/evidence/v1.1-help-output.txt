@@ -1,0 +1,13 @@
+usage: server.py [-h] [--host HOST] [--port PORT] [--max-mb N]
+                 [--data-dir DATA_DIR] [--version]
+
+局域网聊天与文件传递（零第三方依赖，仅用 Python 标准库）
+
+options:
+  -h, --help           show this help message and exit
+  --host HOST          监听地址，默认 0.0.0.0（局域网可访问）；只允许本机访问可设为 127.0.0.1
+  --port PORT          监听端口，默认 8765（也可用环境变量 LANCHAT_PORT）
+  --max-mb N           可选：单文件大小上限（MB，必须大于 0）；不传表示不限制大小（默认）；也可用环境变量
+                       LANCHAT_MAX_MB
+  --data-dir DATA_DIR  运行数据目录，默认 D:\lan-chat\data（也可用环境变量 LANCHAT_DATA_DIR）
+  --version            show program's version number and exit

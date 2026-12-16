@@ -68,15 +68,18 @@
       <section id="upload-panel" class="upload-panel" aria-label="上传任务" aria-live="polite" hidden></section>
 
       <footer class="composer">
-        <input id="file-input" type="file" multiple hidden>
-        <button id="attach-btn" class="icon-btn" type="button" aria-label="选择文件上传" title="选择文件上传">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>
-          </svg>
-        </button>
-        <label class="sr-only" for="message-input">消息内容</label>
-        <textarea id="message-input" class="message-input" rows="1" maxlength="2000" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）" autocomplete="off" spellcheck="false"></textarea>
-        <button id="send-btn" class="send-btn" type="button">发送</button>
+        <div class="composer-row">
+          <input id="file-input" type="file" multiple hidden>
+          <button id="attach-btn" class="icon-btn" type="button" aria-label="选择文件上传（任意格式，大小不限）" title="选择文件上传（任意格式，大小不限）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>
+            </svg>
+          </button>
+          <label class="sr-only" for="message-input">消息内容</label>
+          <textarea id="message-input" class="message-input" rows="1" maxlength="2000" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）" autocomplete="off" spellcheck="false"></textarea>
+          <button id="send-btn" class="send-btn" type="button">发送</button>
+        </div>
+        <p id="file-limit-hint" class="composer-hint" role="note">文件格式不限 · 单个文件大小不限</p>
       </footer>
     </main>
   </div>

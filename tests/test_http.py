@@ -7,8 +7,8 @@
 
 每个测试都会启动一个独立的服务端子进程，使用临时端口和临时数据目录，
 不会污染项目默认的 data/ 目录。测试包括：首页与静态资源、发消息与参数校验、
-中文文件名上传/多次下载、非法文件名拒绝、大小限制、分页、SSE 实时推送与在线人数、
-路径穿越防护、重启后消息与文件仍可访问。
+中文文件名与任意扩展名上传/多次下载、非法文件名拒绝、默认不限大小与可选 --max-mb 上限、
+分页、SSE 实时推送与在线人数、路径穿越防护、重启后消息与文件仍可访问。
 """
 
 from __future__ import annotations
@@ -241,6 +241,70 @@ class LANChatHTTPTests(unittest.TestCase):
             data = None
         return status, data, headers
 
+    def stream_upload(
+        self,
+        filename: str,
+        total_size: int,
+        chunk: bytes,
+        nickname: str = "大文件测试",
+        boundary: str = BOUNDARY,
+        timeout: float = 180,
+    ):
+        """流式上传一个大文件：不把整个请求体拼进内存，只循环发送固定大小的 chunk。"""
+        head = bytearray()
+        head += f"--{boundary}\r\n".encode("utf-8")
+        head += b'Content-Disposition: form-data; name="nickname"\r\n\r\n'
+        head += nickname.encode("utf-8") + b"\r\n"
+        head += f"--{boundary}\r\n".encode("utf-8")
+        head += (
+            f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n"
+        ).encode("utf-8")
+        tail = f"\r\n--{boundary}--\r\n".encode("ascii")
+        content_length = len(head) + total_size + len(tail)
+
+        conn = http.client.HTTPConnection(HOST, self.port, timeout=timeout)
+        try:
+            conn.putrequest("POST", "/api/upload")
+            conn.putheader("Content-Type", f"multipart/form-data; boundary={boundary}")
+            conn.putheader("Content-Length", str(content_length))
+            conn.endheaders()
+            conn.send(bytes(head))
+            remaining = total_size
+            while remaining > 0:
+                piece = chunk if remaining >= len(chunk) else chunk[:remaining]
+                conn.send(piece)
+                remaining -= len(piece)
+            conn.send(tail)
+            resp = conn.getresponse()
+            resp_body = resp.read()
+            headers = {k.lower(): v for k, v in resp.getheaders()}
+            try:
+                data = json.loads(resp_body.decode("utf-8"))
+            except Exception:
+                data = None
+            return resp.status, data, headers
+        finally:
+            conn.close()
+
+    def stream_download_sha256(self, path: str, timeout: float = 180):
+        """流式下载并计算 SHA-256，避免把整个大文件读进测试进程内存。"""
+        conn = http.client.HTTPConnection(HOST, self.port, timeout=timeout)
+        try:
+            conn.request("GET", path)
+            resp = conn.getresponse()
+            hasher = hashlib.sha256()
+            total = 0
+            while True:
+                data = resp.read(1024 * 1024)
+                if not data:
+                    break
+                hasher.update(data)
+                total += len(data)
+            return resp.status, total, hasher.hexdigest()
+        finally:
+            conn.close()
+
     def uploads_dir(self) -> Path:
         return Path(self.tmpdir) / "uploads"
 
@@ -269,7 +333,7 @@ class LANChatHTTPTests(unittest.TestCase):
 
         status, headers, body = self.request("GET", "/api/health")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body.decode("utf-8")), {"ok": True, "name": "lan-chat", "version": "1.0.0"})
+        self.assertEqual(json.loads(body.decode("utf-8")), {"ok": True, "name": "lan-chat", "version": "1.1.0"})
 
         status, headers, body = self.request("GET", "/api/config")
         self.assertEqual(status, 200)
@@ -375,6 +439,49 @@ class LANChatHTTPTests(unittest.TestCase):
         print(
             f"  [证据] 中文文件名上传 201（{len(content)} 字节，sha256={expected_sha[:16]}…），"
             "两次独立下载内容一致，Content-Disposition 含 UTF-8 文件名"
+        )
+
+    def test_03b_arbitrary_extensions_and_chinese_names(self) -> None:
+        cases = [
+            ("验收 报告#1 & 100% 完成.v2.自定义扩展", "自定义扩展名、空格与符号\n".encode("utf-8")),
+            ("archive.tar.gz", b"\x1f\x8b\x08\x00" + bytes(range(256)) * 24),
+            ("page.html", b"<!doctype html><html><body><script>alert('xss')</script></body></html>"),
+            ("vector.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+            ("program.exe", b"MZ" + bytes(range(256)) * 32),
+            ("README", b"no extension, plain text\n"),
+            ("数据包.7z", b"7z\xbc\xaf\x27\x1c" + bytes(range(256)) * 8),
+            (".env.local", b"FORMAT_TEST=demo\n"),
+            ("表情😀文件.扩展名", "emoji filename\n".encode("utf-8")),
+        ]
+        for name, content in cases:
+            st, data, _ = self.upload(name, content, nickname="格式测试员")
+            self.assertEqual(st, 201, f"{name}: {data}")
+            file_info = data["message"]["file"]
+            self.assertEqual(file_info["name"], name)
+            self.assertEqual(file_info["size"], len(content))
+            st, hd, body = self.request("GET", f"/api/files/{file_info['id']}")
+            self.assertEqual(st, 200, name)
+            self.assertEqual(body, content, f"{name} 下载内容不一致")
+            self.assertEqual(
+                hashlib.sha256(body).hexdigest(), hashlib.sha256(content).hexdigest(), name
+            )
+            self.assertEqual(hd.get("content-type"), "application/octet-stream", name)
+            self.assertEqual(hd.get("x-content-type-options"), "nosniff", name)
+            disposition = hd.get("content-disposition", "")
+            self.assertTrue(disposition.startswith("attachment;"), f"{name}: {disposition}")
+            self.assertIn(
+                "filename*=UTF-8''" + urllib.parse.quote(name, safe=""), disposition, name
+            )
+
+        listed = self.get_messages()
+        self.assertEqual(len(listed["messages"]), len(cases))
+        self.assertEqual(
+            sorted(p.name for p in self.uploads_dir().iterdir()),
+            sorted(m["file"]["id"] + ".bin" for m in listed["messages"]),
+        )
+        print(
+            f"  [证据] {len(cases)} 种任意扩展名/中文名（含无扩展名、.tar.gz、.exe、HTML、SVG、"
+            "自定义中文扩展名、emoji、点文件）均上传 201、下载字节一致，全部强制 attachment"
         )
 
     def test_04_illegal_filenames_rejected(self) -> None:
@@ -614,18 +721,113 @@ class LANChatHTTPTests(unittest.TestCase):
         self.assertEqual(json.loads(lines[0])["file"]["name"], "原子性.txt")
         print("  [证据] 缺昵称/缺文件/错误 boundary 均 400 且无残留；成功上传后 messages.jsonl 恰好 1 行")
 
-    def test_11_default_max_file_size_is_200mb(self) -> None:
-        # 不传 --max-mb，验证默认值确实是 200 MB
+    def test_11_default_unlimited_config_and_banner(self) -> None:
+        # 不传 --max-mb：maxFileSize=0（不限），启动 banner 显示「不限」
         self.start_server(max_mb=None)
         st, _, body = self.request("GET", "/api/config")
         self.assertEqual(st, 200, body)
         cfg = json.loads(body.decode("utf-8"))
-        self.assertEqual(cfg["maxFileSize"], 200 * 1024 * 1024)
-        # 默认主页仍可访问
+        self.assertEqual(cfg["maxFileSize"], 0)
+        self.assertEqual(cfg["maxTextLength"], 2000)
         st, _, page = self.request("GET", "/")
         self.assertEqual(st, 200)
         self.assertIn("局域网聊天", page.decode("utf-8"))
-        print(f"  [证据] 不带 --max-mb 启动时默认 maxFileSize={cfg['maxFileSize']}（200 MB），首页 200")
+        self.stop_server()
+        banner = self.server_logs[-1]
+        self.assertIn("单文件上限： 不限", banner)
+        self.assertNotIn("单文件上限： 200 MB", banner)
+        print("  [证据] 不带 --max-mb 启动：maxFileSize=0（不限），banner 显示「单文件上限： 不限」，首页 200")
+
+    def test_12_default_unlimited_accepts_over_200mb_file(self) -> None:
+        # 默认不限时，实际流式上传并下载超过旧默认上限 200 MB 的文件，校验完整性与落盘大小。
+        self.start_server(max_mb=None)
+        st, _, body = self.request("GET", "/api/config")
+        self.assertEqual(st, 200, body)
+        self.assertEqual(json.loads(body.decode("utf-8"))["maxFileSize"], 0)
+
+        filename = "超大文件-超过200MB-中文名.bin"
+        total_size = 200 * 1024 * 1024 + 1  # 209,715,201 字节，刚好超过旧默认的 200 MiB
+        chunk = bytes(range(256)) * 4096  # 1 MiB 可重复内容
+        hasher = hashlib.sha256()
+        remaining = total_size
+        while remaining > 0:
+            piece = chunk if remaining >= len(chunk) else chunk[:remaining]
+            hasher.update(piece)
+            remaining -= len(piece)
+        expected_sha = hasher.hexdigest()
+
+        started = time.time()
+        status, data, _ = self.stream_upload(filename, total_size, chunk, nickname="大文件发送员")
+        upload_seconds = time.time() - started
+        self.assertEqual(status, 201, data)
+        msg = data["message"]
+        self.assertEqual(msg["type"], "file")
+        self.assertEqual(msg["nickname"], "大文件发送员")
+        self.assertEqual(msg["file"]["name"], filename)
+        self.assertEqual(msg["file"]["size"], total_size)
+        file_id = msg["file"]["id"]
+
+        stored = self.uploads_dir() / (file_id + ".bin")
+        self.assertTrue(stored.exists())
+        self.assertEqual(stored.stat().st_size, total_size)
+
+        started = time.time()
+        dl_status, dl_size, dl_sha = self.stream_download_sha256(f"/api/files/{file_id}")
+        download_seconds = time.time() - started
+        self.assertEqual(dl_status, 200)
+        self.assertEqual(dl_size, total_size)
+        self.assertEqual(dl_sha, expected_sha)
+        self.assertEqual(len(self.get_messages()["messages"]), 1)
+        self.assertEqual(
+            sorted(p.name for p in self.uploads_dir().iterdir()), [file_id + ".bin"]
+        )
+        print(
+            f"  [证据] 默认不限：流式上传 {total_size} 字节（> 200 MiB）返回 201，"
+            f"上传 {upload_seconds:.1f}s；下载 {dl_size} 字节，SHA-256 一致，下载 {download_seconds:.1f}s"
+        )
+
+    def test_13_cli_help_banner_and_max_mb_validation(self) -> None:
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+
+        # --help：说明 --max-mb 是可选的，不传即不限制；不再出现旧默认 200
+        help_proc = subprocess.run(
+            [sys.executable, str(SERVER), "--help"],
+            cwd=str(ROOT),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=20,
+        )
+        help_text = help_proc.stdout.decode("utf-8", errors="replace")
+        self.assertEqual(help_proc.returncode, 0, help_text)
+        self.assertIn("--max-mb N", help_text)
+        self.assertIn("不传表示不限制大小（默认）", help_text)
+        self.assertNotIn("默认 200", help_text)
+
+        # 可选上限必须大于 0
+        for bad in ("0", "-1", "abc"):
+            proc = subprocess.run(
+                [sys.executable, str(SERVER), "--max-mb", bad],
+                cwd=str(ROOT),
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                timeout=20,
+            )
+            self.assertNotEqual(proc.returncode, 0, f"--max-mb {bad} 应被拒绝")
+            out = proc.stdout.decode("utf-8", errors="replace")
+            self.assertTrue(("大于 0" in out) or ("invalid" in out), out)
+
+        # 设置 --max-mb 1：config 为 1 MiB，banner 显示具体上限
+        self.start_server(max_mb="1")
+        st, _, body = self.request("GET", "/api/config")
+        self.assertEqual(st, 200, body)
+        self.assertEqual(json.loads(body.decode("utf-8"))["maxFileSize"], 1 * 1024 * 1024)
+        self.stop_server()
+        self.assertIn("单文件上限： 1 MB", self.server_logs[-1])
+        print("  [证据] --help 说明「不传表示不限制大小（默认）」；--max-mb 0/-1/abc 被拒；显式 --max-mb 1 时 config=1 MiB 且 banner 显示 1 MB")
 
 
 if __name__ == "__main__":

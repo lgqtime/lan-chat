@@ -1,0 +1,8 @@
+限额模式页面信息: {"config":{"maxFileSize":1048576,"maxNicknameLength":24,"maxTextLength":2000,"version":"1.1.0"},"hintText":"文件格式不限 · 单个文件最大 1 MB","attachTitle":"选择文件上传（任意格式，单个文件最大 1 MB）","inputHasAccept":false,"messageCount":0}
+超出上限拦截状态: {"toasts":["「超出上限-1.5MB.bin」超过单文件上限 1 MB，未上传"],"uploadItems":0,"uploadPanelHidden":true,"messageCount":0,"fileCards":0}
+上限内文件卡片: {"name":"上限内-500KB.任意扩展","sub":"500 KB · 点击下载","href":"/api/files/dbc72e34e3ff4224956d8f9d004af8b2","author":"限额验收员","own":true,"messageCount":1,"hintText":"文件格式不限 · 单个文件最大 1 MB"}
+限额模式下载: { suggestedFilename: '上限内-500KB.任意扩展', bytes: 512000, sha256: '1d58c7be84369ed0392a811c68413d6947b14bde7d1ccb64d2faf8507826380c', expectedSha: '1d58c7be84369ed0392a811c68413d6947b14bde7d1ccb64d2faf8507826380c', expectedBytes: 512000 }
+CHECK {"configLimit":true,"hintShowsLimit":true,"attachTitleShowsLimit":true,"noAcceptAttr":true,"blockedWithToast":true,"blockedNoUpload":true,"cardName":true,"cardAuthor":true,"cardHref":true,"onlySmallUploaded":true,"suggestedNamePreserved":true,"sizePreserved":true,"contentIdentical":true}
+screenshot: D:/lan-chat/docs/evidence/v1.1-browser-limit-1mb.png
+[6 "lan-chat-v11-limit-20261216" ready: p1 "局域网聊天 · 文件互传"]
+

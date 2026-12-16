@@ -1,0 +1,89 @@
+A 自动进入（已记住旧昵称）: 拖拽测试员
+A 视角: {"config":{"maxFileSize":0,"maxNicknameLength":24,"maxTextLength":2000,"version":"1.1.0"},"hintText":"文件格式不限 · 单个文件大小不限","hintVisible":true,"inputHasAccept":false,"inputAccept":null,"attachTitle":"选择文件上传（任意格式，大小不限）","attachAriaLabel":"选择文件上传（任意格式，大小不限）","nickname":"格式验收员","online":"2","empty":true}
+B 视角: {"config":{"maxFileSize":0,"maxNicknameLength":24,"maxTextLength":2000,"version":"1.1.0"},"hintText":"文件格式不限 · 单个文件大小不限","hintVisible":true,"inputHasAccept":false,"inputAccept":null,"attachTitle":"选择文件上传（任意格式，大小不限）","attachAriaLabel":"选择文件上传（任意格式，大小不限）","nickname":"下载验收员","online":"2","empty":true}
+CHECK {"configUnlimited":true,"configVersion":true,"hintUnlimited":true,"hintVisible":true,"noAcceptAttr":true,"attachTitleUnlimited":true,"nicknames":true,"onlineTwo":true,"emptyRoom":true}
+[5 "lan-chat-v11-20261216" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+
+待上传文件: { name: '浏览器验收 报告#1 & 100% 完成.自定义扩展', bytes: 432, sha256: '78166b6bba0b1b3713c05e4c083c7778420bca17ade9d4d4ac5e6fc032f8397c' }
+A 端文件卡片: {"name":"浏览器验收 报告#1 & 100% 完成.自定义扩展","sub":"432 B · 点击下载","href":"/api/files/8b0d3969418646f598b3757bce512f59","author":"格式验收员","own":true,"messageCount":1,"hintText":"文件格式不限 · 单个文件大小不限"}
+B 端文件卡片: {"name":"浏览器验收 报告#1 & 100% 完成.自定义扩展","sub":"432 B · 点击下载","href":"/api/files/8b0d3969418646f598b3757bce512f59","author":"格式验收员","own":false,"messageCount":1,"hintText":"文件格式不限 · 单个文件大小不限"}
+A 端文件卡片内容预览: { name: '浏览器验收 报告#1 & 100% 完成.自定义扩展', title: '点击下载 浏览器验收 报告#1 & 100% 完成.自定义扩展', downloadAttr: '浏览器验收 报告#1 & 100% 完成.自定义扩展' }
+B 下载: {"outPath":"C:/Users/time/ego/lan-chat-v11-20261216/downloads/下载端-下载文件.自定义扩展","suggestedFilename":"浏览器验收 报告#1 & 100% 完成.自定义扩展","bytes":432,"sha256":"78166b6bba0b1b3713c05e4c083c7778420bca17ade9d4d4ac5e6fc032f8397c","url":"http://127.0.0.1:8765/api/files/8b0d3969418646f598b3757bce512f59"}
+A 下载: {"outPath":"C:/Users/time/ego/lan-chat-v11-20261216/downloads/上传端-下载文件.自定义扩展","suggestedFilename":"浏览器验收 报告#1 & 100% 完成.自定义扩展","bytes":432,"sha256":"78166b6bba0b1b3713c05e4c083c7778420bca17ade9d4d4ac5e6fc032f8397c","url":"http://127.0.0.1:8765/api/files/8b0d3969418646f598b3757bce512f59"}
+CHECK {"hintUnlimited":true,"cardOnB":true,"cardOnA":true,"cardHrefFileApi":true,"suggestedNamePreserved":true,"sizePreserved":true,"bContentIdentical":true,"aContentIdentical":true}
+screenshot: D:/lan-chat/docs/evidence/v1.1-browser-unlimited-desktop.png
+[5 "lan-chat-v11-20261216" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+
+手机视口布局: {
+  "innerWidth": 390,
+  "innerHeight": 844,
+  "htmlScrollWidth": 390,
+  "bodyScrollWidth": 390,
+  "messagesScrollWidth": 390,
+  "messagesClientWidth": 390,
+  "chat": {
+    "left": 0,
+    "right": 390,
+    "top": 0,
+    "bottom": 844,
+    "width": 390,
+    "height": 844
+  },
+  "composer": {
+    "left": 0,
+    "right": 390,
+    "top": 763.2,
+    "bottom": 844,
+    "width": 390,
+    "height": 80.8
+  },
+  "hint": {
+    "left": 10,
+    "right": 380,
+    "top": 821.2,
+    "bottom": 836,
+    "width": 370,
+    "height": 14.8
+  },
+  "hintText": "文件格式不限 · 单个文件大小不限",
+  "fileCard": {
+    "left": 12,
+    "right": 334.1,
+    "top": 127.5,
+    "bottom": 203.5,
+    "width": 322.1,
+    "height": 75.9
+  },
+  "attachBtn": {
+    "left": 10,
+    "right": 50,
+    "top": 776.2,
+    "bottom": 816.2,
+    "width": 40,
+    "height": 40
+  },
+  "sendBtn": {
+    "left": 320,
+    "right": 380,
+    "top": 776.2,
+    "bottom": 816.2,
+    "width": 60,
+    "height": 40
+  },
+  "textarea": {
+    "left": 58,
+    "right": 312,
+    "top": 772.2,
+    "bottom": 816.2,
+    "width": 254,
+    "height": 44
+  },
+  "nickname": "下载验收员",
+  "online": "2",
+  "messageCount": 1,
+  "historyLoaded": true
+}
+CHECK {"width390":true,"height844":true,"noDocumentOverflow":true,"noMessagesOverflow":true,"chatFillsViewport":true,"composerWithin":true,"hintVisibleWithin":true,"hintUnlimited":true,"fileCardWithin":true,"sendBtnWithin":true,"attachBtnWithin":true,"textareaUsable":true,"nicknameRemembered":true,"onlineTwo":true,"historyLoaded":true}
+screenshot: D:/lan-chat/docs/evidence/v1.1-browser-unlimited-mobile.png
+[5 "lan-chat-v11-20261216" ready: p1 "局域网聊天 · 文件互传", p2 "局域网聊天 · 文件互传"]
+
